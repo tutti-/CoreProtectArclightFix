@@ -1,0 +1,7 @@
+name: CoreProtectArclightFix
+version: 1.0.0
+main: dev.muse.coreprotectarclightfix.CoreProtectArclightFix
+api-version: '1.21'
+author: muse
+description: Arclight の replacedBlockState バグを補正し、CoreProtect の設置ログが「壊した→置いた」になるのを防ぐ
+softdepend: [CoreProtect]
