@@ -22,3 +22,31 @@ plugin.yml を classes/ にコピーして jar 化。
 - Arclight テスト環境 (/work/arclight-test) で起動・有効化・停止にエラーなし
 
 - 実機 (Arclight 1.21.1 + CoreProtect) で設置ログが正常になることを確認済み
+
+## English
+
+A small Bukkit plugin that works around an Arclight 1.21.1 bug where
+`BlockPlaceEvent`'s `replacedBlockState` contains the placed block itself
+instead of the block that was replaced (usually air). Because of this,
+CoreProtect logs every placement as "broke X, then placed X", which breaks
+rollbacks. See Arclight issues #1970 and #1208.
+
+- On right-click, the plugin records the pre-placement state of the likely
+  target block. In `BlockPlaceEvent` (LOWEST priority, before CoreProtect's
+  MONITOR handler) it replaces `replacedBlockState` via reflection only when
+  it matches the bug signature (replaced state == placed block), restoring the
+  recorded state (or air). `BlockMultiPlaceEvent` is handled the same way.
+- Events are never cancelled. If the correction fails, the plugin logs once
+  and disables itself.
+- No config, no commands, no dependencies (CoreProtect is a softdepend).
+
+### Install
+
+Drop the jar into your Arclight server's `plugins` folder and restart.
+
+### Verified
+
+- Compiles with Java 21 against the Paper API
+- Reflection replacement of `replacedBlockState` / `states` confirmed
+- Boots cleanly on Arclight 1.21.1
+- Confirmed in game with CoreProtect: placements are logged correctly again
